@@ -7,7 +7,7 @@ browser-compat: css.properties.timeline-scope
 sidebar: cssref
 ---
 
-The **`timeline-scope`** [CSS](/en-US/docs/Web/CSS) property modifies the scope of a named animation timeline.
+The **`timeline-scope`** [CSS](/en-US/docs/Web/CSS) property limits the scope of a named animation timeline to the subtree of the element it is set on.
 
 ## Syntax
 
@@ -35,17 +35,21 @@ This property is specified as a keyword or a comma-separated list of custom time
 - `none`
   - : Applies no change to the timeline scope. This is the default.
 - `all`
-  - : Sets the scope so that any timeline names set on the element or in its subtree are matched only by elements within the same subtree.
+  - : Limits the scope of all timeline names defined on the element or in its subtree, so that those timelines can only be matched by elements within the same subtree, and elements within the subtree can only match timelines defined within it.
 - `<dashed-ident>`
-  - : Specifies one or more comma-separated timeline names that are declared using {{cssxref("scroll-timeline-name")}} or {{cssxref("view-timeline-name")}}. Sets the scope so that when the specified `scroll-timeline-name` or `view-timeline-name` values are set on the element or in its subtree, they are matched only by elements within the same subtree.
+  - : Specifies one or more comma-separated timeline names that are declared using {{cssxref("scroll-timeline-name")}} or {{cssxref("view-timeline-name")}}. Limits the scope of the specified timelines in the same way as `all`, but only for the listed names.
 
 ## Description
 
-The `timeline-scope` property modifies the scope of a named animation timeline. By default, a [named timeline](/en-US/docs/Web/CSS/Guides/Scroll-driven_animations/Timelines#animation_timelines) (i.e., declared using {{cssxref("scroll-timeline-name")}} or {{cssxref("view-timeline-name")}}) can only be set as the controlling timeline of a direct descendant element (i.e., by setting {{cssxref("animation-timeline")}} on it with the timeline name as its value). This is the default "scope" for the timeline.
+A [named timeline](/en-US/docs/Web/CSS/Guides/Scroll-driven_animations/Timelines#animation_timelines) (i.e., declared using {{cssxref("scroll-timeline-name")}} or {{cssxref("view-timeline-name")}}) is global by default: an element can use a timeline defined on itself, or on an element before or after it in tree order — including siblings, cousins, and descendants — by setting {{cssxref("animation-timeline")}} to the timeline name. When several elements define timelines with the same name, the last one in tree order wins.
 
-The value of the `timeline-scope` is the name of a timeline defined on a descendant element; this changes the scope of the timeline to include the targeted element and its descendants. In other words, that element on which the `timeline-scope` property is defined, and all of its descendant elements, can be controlled using that timeline.
+The `timeline-scope` property limits a timeline name's scope to the subtree of the element it is set on. Timelines with a scoped name that are defined on that element or its descendants are visible only to elements in the same subtree, and elements in the subtree can only match timelines defined within it.
 
-If no timeline (or more than one timeline) exists with the name given for the `timeline-scope` value, an inactive timeline with the specified name is created. The `timeline-scope` property only works with named timelines, and therefore cannot be used in conjunction with anonymous timelines created using the {{cssxref("animation-timeline/view", "view()")}} or {{cssxref("animation-timeline/scroll", "scroll()")}} animation timeline functions.
+This is useful when the same timeline name is used in several instances of a component. Without `timeline-scope`, every element referencing the name would be driven by the same timeline — the last one defined in the document. With `timeline-scope` set on each component, each element is driven by the timeline defined in its own component instead.
+
+If no timeline with a scoped name exists in the subtree, references to that name resolve to an inactive timeline. The `timeline-scope` property only works with named timelines, and therefore cannot be used in conjunction with anonymous timelines created using the {{cssxref("animation-timeline/view", "view()")}} or {{cssxref("animation-timeline/scroll", "scroll()")}} animation timeline functions.
+
+The `timeline-scope` property works similarly to {{cssxref("trigger-scope")}}, which limits the scope of a trigger name to a subtree.
 
 ## Formal definition
 
@@ -57,40 +61,43 @@ If no timeline (or more than one timeline) exists with the name given for the `t
 
 ## Examples
 
-In this example, we animated an element in response to the scrolling of another element by increasing the timeline scope with the `timeline-scope` property.
+In this example, two instances of a component each contain an element to animate and an element to scroll, and both components use the same timeline name, `--my-scroller`. Setting `timeline-scope: --my-scroller` on each component limits that timeline name to the component, so each animated element follows the scroller in its own component.
 
 ### HTML
 
-The HTML includes an element to animate and an element to scroll:
-
 ```html
-<div class="content">
+<div class="component">
   <div class="box animation"></div>
+  <div class="scroller">
+    <div class="long-element"></div>
+  </div>
 </div>
 
-<div class="scroller">
-  <div class="long-element"></div>
+<div class="component">
+  <div class="box animation"></div>
+  <div class="scroller">
+    <div class="long-element"></div>
+  </div>
 </div>
 ```
 
 ### CSS
 
-A scroll timeline named `--my-scroller` is defined using the {{cssxref("scroll-timeline-name")}} property on a scrolling element. This scroll timeline name is used in two other places: it is applied as the {{cssxref("animation-timeline")}} on the element we want to animate, and as `timeline-scope` on an ancestor of both the scroller and the animated element, increasing the scope.
-
-We set the `<body>`'s height to `100vh`, and lay its two child elements out as two equal columns using flexbox. To increase the timeline scope from the `<div class="scroller">` element to the whole `<body>`, we set `timeline-scope: --my-scroller` on it. By doing so, the `--my-scroller` timeline can be set as the controlling timeline for an animation set on the `<body>` or any element nested inside it.
+We lay the two components out as two equal columns using flexbox, and set `timeline-scope: --my-scroller` on each component. This limits the `--my-scroller` timeline to that component: the timeline defined inside a component can only be matched by elements inside the same component.
 
 ```css
 body {
   margin: 0;
-  height: 100vh;
+  padding: 10px;
+  box-sizing: border-box;
   display: flex;
-
-  timeline-scope: --my-scroller;
+  gap: 10px;
 }
 
-.content,
-.scroller {
+.component {
   flex: 1;
+
+  timeline-scope: --my-scroller;
 }
 ```
 
@@ -98,22 +105,24 @@ We set `--my-scroller` as the {{cssxref("scroll-timeline-name")}} on the scrolli
 
 ```css
 .scroller {
+  height: 200px;
   overflow: scroll;
   scroll-timeline-name: --my-scroller;
   background: deeppink;
 }
 
 .long-element {
-  height: 2000px;
+  height: 1000px;
 }
 ```
 
-Next, we give the animated element some rudimentary styles and apply an animation to it using the {{cssxref("animation")}} shorthand property. We set the {{cssxref("animation-timeline")}} to the named scroll timeline: `--my-scroller`. To reiterate, animating the element based on the scroll progress of its cousin element is only possible because we set `timeline-scope` on a mutual ancestor; the animated element is **not** a descendant of the scrolling element.
+Next, we give the animated element some rudimentary styles and apply an animation to it using the {{cssxref("animation")}} shorthand property. We set the {{cssxref("animation-timeline")}} to the named scroll timeline: `--my-scroller`.
 
 ```css
 .box {
   width: 100px;
   height: 100px;
+  margin: 0 auto 10px;
   border-radius: 10px;
   background-color: rebeccapurple;
 }
@@ -152,11 +161,11 @@ Next, we give the animated element some rudimentary styles and apply an animatio
 
 ### Result
 
-Scroll the vertical bar on the pink area to see the square animate.
+Scroll the pink area in the left component to see only the left square animate, then scroll the pink area in the right component to see only the right square animate.
 
-{{EmbedLiveSample("Examples", "100%", "320px")}}
+{{EmbedLiveSample("Examples", "100%", "400px")}}
 
-The key point to note here is that the animated element is not a descendant of the scrolling element — to make this work, we increase the scope of the `--my-scroller` timeline by setting `timeline-scope: --my-scroller` on the {{htmlelement("body")}}.
+Without `timeline-scope`, both squares would be driven by the same timeline — the last `--my-scroller` defined in the document — because timeline names are global by default. Setting `timeline-scope: --my-scroller` on each component keeps each component's timeline local to that component.
 
 ## Specifications
 
@@ -171,4 +180,5 @@ The key point to note here is that the animated element is not a descendant of t
 - {{cssxref("animation-timeline")}}
 - {{cssxref("scroll-timeline")}}, {{cssxref("scroll-timeline-name")}}
 - {{cssxref("view-timeline")}}, {{cssxref("view-timeline-name")}}
+- {{cssxref("trigger-scope")}}
 - [CSS scroll-driven animations](/en-US/docs/Web/CSS/Guides/Scroll-driven_animations)
