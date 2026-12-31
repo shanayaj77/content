@@ -11,6 +11,8 @@ browser-compat: api.NavigateEvent.sourceElement
 The **`sourceElement`** read-only property of the
 {{domxref("NavigateEvent")}} interface returns an {{domxref("Element")}} object representing the initiating element, in cases where the navigation was initiated by an element.
 
+If the initiating element is in a document with a different {{glossary("origin")}} to the navigating document, the value is `null`.
+
 The initiating element can be:
 
 - An HTML {{htmlelement("a")}} element (or SVG [`<a>`](/en-US/docs/Web/SVG/Reference/Element/a) element).
@@ -20,7 +22,7 @@ The initiating element can be:
 
 ## Value
 
-An {{domxref("Element")}} object representing the element that initiated the navigation, or `null` if the navigation was not initiated by an element.
+An {{domxref("Element")}} object representing the element that initiated the navigation, or `null` if the navigation was not initiated by an element, or if the initiating element is in a cross-origin document.
 
 ## Examples
 
