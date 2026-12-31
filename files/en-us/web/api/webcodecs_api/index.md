@@ -105,6 +105,8 @@ You can find more information on muxing and demuxing in the [Muxing and Demuxing
   - : In depth guide to how to actually use the WebCodecs API, including how to instantiate and configure encoders and decoders, how to create and consume video frames, and how to extract samples from `AudioData`.
 - [Codec selection](/en-US/docs/Web/API/WebCodecs_API/Codec_selection)
   - : The WebCodecs API requires codec strings — precise identifiers that specify not just the codec family but also the profile, level, and other parameters. This guide explains how codec strings work and how to choose the right codec for common use cases.
+- [Decoding images with ImageDecoder](/en-US/docs/Web/API/WebCodecs_API/Decoding_images_with_ImageDecoder)
+  - : A step-by-step tutorial on decoding images with {{domxref("ImageDecoder")}}, including the difference between tracks and frames, how to create a multi-frame image file, and how to inspect tracks, select one, and decode its frames.
 
 ## Interfaces
 
