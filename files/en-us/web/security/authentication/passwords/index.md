@@ -73,6 +73,9 @@ Looking at this overview, we can see some of the ways an attacker can impersonat
 - **Secure password storage**
   - : To defend against [database compromise](#database_compromise), the server must store passwords in a form that makes it impractical for an attacker to retrieve the original password, even if they get access to the server's database. We'll cover the requirements for this in our guidelines for the [registration](#registration) flow.
 
+- **Monitoring failed sign-in attempts**
+  - : Monitor failed sign-in attempts on the authentication endpoint. [Guessing](#guessing) and [credential stuffing](#credential_stuffing) attacks can generate a large spike in [`401`](/en-US/docs/Web/HTTP/Reference/Status/401) responses, often without tripping anti-brute-force limits or producing server errors, so a surge in `401` responses is a useful signal that an attack is in progress. Alerting on it lets you respond — for example, by tightening rate limits, blocking offending IP addresses, or requiring additional verification — before accounts are compromised.
+
 In the next three sections we'll take a more detailed look at the main flows needed for a password-based authentication system:
 
 - [Registration](#registration)
