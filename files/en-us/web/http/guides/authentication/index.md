@@ -92,7 +92,7 @@ Some common authentication schemes include:
 - **Mutual**
   - : See {{rfc(8120)}}
 - **Negotiate** / **NTLM**
-  - : See [RFC4599](https://datatracker.ietf.org/doc/html/rfc4559)
+  - : See {{rfc(4559)}}
 - **VAPID**
   - : See {{rfc(8292)}}
 - **SCRAM**

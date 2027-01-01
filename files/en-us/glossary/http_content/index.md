@@ -12,7 +12,7 @@ The purpose of message content in HTTP requests and responses depends on the req
 For example, in a {{HTTPMethod("PUT")}} request, the content represents the desired state of the resource, but in a {{HTTPMethod("POST")}} request, it is information to be processed.
 A {{HTTPStatus("200", "200 OK")}} response to a {{HTTPMethod("GET")}} request shows the current state of the resource, while an error response describes the error.
 
-Some responses, like those to {{HTTPMethod("HEAD")}} requests or {{HTTPStatus("204", "204 No Content")}} and {{HTTPStatus("204", "304 Not Modified")}} status codes, do not include content at all.
+Some responses, like those to {{HTTPMethod("HEAD")}} requests or {{HTTPStatus("204", "204 No Content")}} and {{HTTPStatus("304", "304 Not Modified")}} status codes, do not include content at all.
 
 In the following HTTP/1.1 response, the message body contains the content `Mozilla Developer Network`:
 
