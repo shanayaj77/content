@@ -35,7 +35,10 @@ if (!navigator.clipboard) {
 For the rich-data methods, also check that the specific format you want to use is supported with {{domxref("ClipboardItem.supports_static", "ClipboardItem.supports()")}}:
 
 ```js
-if (ClipboardItem.supports("image/png")) {
+if (
+  typeof ClipboardItem !== "undefined" &&
+  ClipboardItem.supports("image/png")
+) {
   // This browser can copy and paste PNG images.
 }
 ```
